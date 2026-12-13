@@ -9,6 +9,7 @@
   },
   "exports": "./src/route.js",
   "scripts": {
+    "detect": "node src/detect.js",
     "test": "node --test test/*.test.js",
     "demo": "node src/cli.js --dir example/site --origin https://example.org",
     "preview": "node example/server.js"

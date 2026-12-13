@@ -52,21 +52,32 @@ function publicLookup(host, options, done) {
   })
 }
 
-async function download(url, kind) {
+export async function download(url, kind, accept) {
   if (isIP(url.hostname.replace(/[\[\]]/g, '')) || !url.hostname.includes('.')) throw Error('Use a DNS name')
   await pause(300)
   const response = await new Promise((resolve, reject) => {
     get(url, {
       agent: false, lookup: publicLookup, signal: AbortSignal.timeout(15000),
-      headers: { 'User-Agent': 'SiteToMarkdown/0.1', 'Accept-Encoding': 'identity' }
+      headers: { 'User-Agent': 'SiteToMarkdown/0.1', 'Accept-Encoding': 'identity', ...(accept && { Accept: accept }) }
     }, resolve).on('error', reject)
   })
+  return readResponse(response, kind)
+}
+
+export async function readResponse(response, kind) {
   try {
     const code = response.statusCode
     if (kind === 'robots' && code === 404) return ''
     if (code !== 200) throw Error('HTTP ' + code)
     const headers = new Headers(response.headers)
     const mime = headers.get('content-type') || ''
+    if (kind === 'probe') {
+      if (['content-disposition', 'cf-mitigated', 'content-range', 'www-authenticate', 'x-robots-tag']
+        .some(name => headers.has(name))) throw Error('Restricted or partial response')
+      // A Markdown endpoint can deliberately use private, no-store. Observe its MIME type
+      // without reading the body or changing the stricter export policy.
+      if (restricted(headers)) return { headers, body: null }
+    }
     if (headers.has('content-encoding') || /charset\s*=/i.test(mime) && !/charset\s*=\s*"?utf-8\b/i.test(mime)) {
       throw Error('Expected uncompressed UTF-8')
     }
@@ -82,7 +93,8 @@ async function download(url, kind) {
       if (size > maxBytes) throw Error('Response over 5 MB')
       chunks.push(chunk)
     }
-    return decode(Buffer.concat(chunks))
+    const body = decode(Buffer.concat(chunks))
+    return kind === 'probe' ? { headers, body } : body
   } finally {
     response.destroy()
   }

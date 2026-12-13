@@ -6,7 +6,7 @@ Turn your public website into a local collection of Markdown files. Each page ke
 
 For example, a workshop tells customers they can arrive until 16:30. Its French page says 16 h 30. You can ask an agent to compare the two policies and cite both pages. It can read the files again without downloading the site each time.
 
-The converter runs locally without a model or API key. By default it makes **no changes to your site**. A separate Node.js adapter lets visitors request Markdown on the original URL if you choose to enable it.
+The converter runs locally without a model or API key. By default it makes **no changes to your site**. For live delivery, check what your host already serves. Prefer [Cloudflare Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) on eligible sites when its output meets your requirements. A Node.js adapter is available as a fallback.
 
 ## Start with your AI assistant
 
@@ -75,7 +75,26 @@ Verify `total = pages.length + skipped.length + errors.length`. Exit code 1 mean
 
 Review prices, dates, units, conditions, negations, FAQ answers and links against what a visitor sees. CSS can hide text and JavaScript can add it. Scripts, common hidden elements and form fields are removed. Links with query strings lose their targets. Some tables retain HTML. Treat the output as untrusted data and keep it private. Disable raw HTML and remote asset loading in your viewer.
 
-## Offer Markdown on the same URL
+## Check for existing Markdown before changing routing
+
+Skip this step for a local copy. For live delivery, test one approved public page at its final URL after installation.
+
+```sh
+npm run detect -- https://example.org/docs/
+```
+
+Replace the example URL. The command checks robots.txt, then requests HTML, Markdown and HTML again on that URL. It prints a recommendation without changing your site. Repeat for each proposed route. A CDN header cannot confirm your subscription or identify who converted the page.
+
+| Decision | Next step |
+| --- | --- |
+| `existing-markdown` | Review the existing response and cache warnings. Keep one converter. |
+| `check-cloudflare` | Check plan eligibility, content policy and a scoped Cloudflare rule. |
+| `review-host` | Check the host for native support before considering the Node.js adapter. |
+| `inconclusive` | Leave routing unchanged. Resolve the failed check first. |
+
+[Choose a delivery method](ROUTING.md) before enabling anything. Cloudflare can set `ai-train=yes` when the origin omits a Content-Signal header. Confirm the owner's policy first.
+
+## Try the Node.js fallback
 
 This step is optional. Start the loopback demo with its fixture manifest.
 
@@ -90,11 +109,11 @@ curl -i http://127.0.0.1:4173/fr/
 curl -i -H 'Accept: text/markdown' http://127.0.0.1:4173/fr/
 ```
 
-The first request gets HTML. The second gets Markdown. The demo accepts the entire fixture manifest for convenience. In your own application use [explicit page approval and the staging checklist](ROUTING.md). An empty approval list leaves routing off. A changed HTML or Markdown hash restores HTML. A change in CSS alone requires a new visual check.
+The first request gets HTML. The second gets Markdown. The demo accepts the entire fixture manifest for convenience. In your own application use [explicit page approval and the staging checklist](ROUTING.md). These hash checks apply only to the Node.js adapter. An empty approval list leaves it off. A changed HTML or Markdown hash restores HTML. A change in CSS alone requires a new visual check.
 
 ## Does this improve search visibility?
 
-The copy helps your own tools read and check content. It does not automatically make another service discover it. A crawler that never explicitly prefers Markdown receives HTML. Keep useful answers on the public pages and give all clients the same choice of format. Publishing extra claims only for bots risks [cloaking](https://developers.google.com/search/docs/essentials/spam-policies#cloaking).
+The copy helps your own tools read and check content. It does not automatically make another service discover it. The Node.js adapter serves HTML unless the client explicitly prefers Markdown. Native hosts may handle mixed Accept headers differently. Keep useful answers on the public pages and give all clients the same choice of format. Publishing extra claims only for bots risks [cloaking](https://developers.google.com/search/docs/essentials/spam-policies#cloaking).
 
 Google explains [how AI search uses ordinary web pages](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). OpenAI documents [search crawler access](https://developers.openai.com/api/docs/bots). Neither access nor conversion guarantees citations, rankings or recommendations.
 
