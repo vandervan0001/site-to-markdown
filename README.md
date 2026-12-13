@@ -1,60 +1,103 @@
 # Site to Markdown
 
-Give a coding agent a public HTML export or an HTTPS sitemap. It can build a local Markdown copy, report gaps and help you check the result against the site. No model key is required. The converter runs locally and writes a new directory on each run.
+[Français](README.fr.md) · [Agent instructions](SKILL.md) · [Optional HTTP routing](ROUTING.md) · [MIT license](LICENSE)
 
-**The default is offline output.** Your website, DNS, robots rules and search results stay outside the build. Optional HTTP negotiation lets readers request Markdown at the original URL. The server checks the requested format, regardless of who asks.
+Turn your public website into a local collection of Markdown files. Each page keeps its source URL. Your coding agent can search the collection, compare translations, find missing pages and show you exactly where an answer came from.
 
-[Guide en français](README.fr.md) · [Instructions for coding agents](SKILL.md) · [HTTP integration](ROUTING.md)
+For example, a workshop tells customers they can arrive until 16:30. Its French page says 16 h 30. You can ask an agent to compare the two policies and cite both pages. It can read the files again without downloading the site each time.
 
-## Ask your coding agent
+The converter runs locally without a model or API key. By default it makes **no changes to your site**. A separate Node.js adapter lets visitors request Markdown on the original URL if you choose to enable it.
 
-Give an agent with terminal and repository access this prompt. Replace the sample URL with a site you manage.
+## Start with your AI assistant
 
-> Open https://github.com/vandervan0001/site-to-markdown and follow SKILL.md. Use https://example.org/sitemap.xml as the inventory. Build a private Markdown copy of every eligible page. Compare it with the rendered site. Report gaps, exclusions and changes in meaning. Leave production and routing untouched.
+Use a coding agent with a terminal, Git and Node.js 22.19 or newer. Replace the sample sitemap with one you own or have permission to process. A chat assistant without terminal access can explain the steps but cannot run the build on your machine.
 
-## Try the example
+> Read https://github.com/vandervan0001/site-to-markdown/blob/main/SKILL.md and follow it in a separate local checkout. Use https://example.org/sitemap.xml as the public inventory. Build a private Markdown copy in every available language. Report how many pages were converted, skipped or failed, and list internal links missing from the inventory. Compare representative pages with the rendered site. Show me where to find the files. Do not publish anything or change my site.
 
-Use Node.js 22.19 or newer and npm. The fictional bike workshop has English and French pages, an FAQ and a timetable.
+Already have a public HTML export? Give your agent its directory and the website origin instead of a sitemap. Never share a repository root, private session or credentials. The converter does not call an AI service. Your assistant may transmit text to its own provider, so choose the files it can read.
+
+## Try it locally
+
+The demo uses a fictional bicycle workshop. It works offline after installation. From a new directory, run the following commands.
 
 ```sh
+git clone https://github.com/vandervan0001/site-to-markdown.git
+cd site-to-markdown
 npm ci --ignore-scripts
 npm test
 npm run demo -- --out .mirror-demo
-npm run preview -- .mirror-demo/manifest.json
 ```
 
-From a second terminal, request the same page twice.
+Open `.mirror-demo/index.md`. Expect three pages, zero errors, zero exclusions and zero unlisted internal links. Here is the [French fixture](example/site/fr/index.html) after conversion.
 
-```sh
-curl -i http://127.0.0.1:4173/
-curl -i -H 'Accept: text/markdown' http://127.0.0.1:4173/
+```markdown
+[English](https://example.org/)
+
+# Atelier de réparation
+
+Venez avec votre vélo et une chambre à air.
+
+**Faut-il réserver ?**
+
+Non. Dernier accueil à **16 h 30**.
 ```
-
-The loopback demo enables the three example pages when given the fixture manifest. Run `npm run preview` alone to leave Markdown off. The demo never serves the export directory.
 
 ## Build a copy
 
-Choose one input. Keep the output outside the site's document root. Use a fresh output name for each run.
+Choose **one** input. Run the command from this repository and use a new output directory outside any public web root. Omit `--out` to create a timestamped directory.
 
 ```sh
 node src/cli.js --dir ./public-export --origin https://example.org --out .mirror-local
+```
+
+Local mode reads UTF-8 HTML files recursively and skips dotfiles and symlinks. Supply only the dedicated public export. Include the site's robots.txt at its root. HTTP headers are unavailable here. Check actual URL conventions, since `/fr/index.html` maps to `/fr/` and `/about.html` to `/about.html`.
+
+```sh
 node src/cli.js --sitemap https://example.org/sitemap.xml --out .mirror-web
 ```
 
-- **Local** reads UTF-8 HTML files recursively, skipping symlinks and dotfiles. Use a dedicated public export. `/fr/index.html` maps to `/fr/` and `/about.html` to `/about.html`. Check clean URLs against the actual routing rules. Include the site's robots.txt at the export root. HTTP headers are unavailable in this mode.
-- **Sitemap** fetches robots.txt first. Only a 404 counts as missing. XML indexes and page URLs must stay on one HTTPS origin. Requests run sequentially, with 300 ms between downloads, no cookies or redirects, and a 15 s timeout. Use uncompressed UTF-8 files up to 5 MB. A busy origin returning 429 or 503 stops the build. Respect the provider's retry guidance.
-- The default limit is 500 unique pages. Set `--limit 2000` to raise it, up to 10,000. The sitemap limit is 50 files. The tool reports unlisted links without following them.
+Sitemap mode fetches robots.txt first. A 404 counts as missing. XML indexes and pages must stay on one HTTPS origin with no explicit nonstandard port. Use final URLs without credentials, queries or fragments. Requests are sequential with a 300 ms pause, a 15 s timeout and no cookies or redirects. A 429 or 503 stops the build. Respect the server's retry guidance.
 
-Open `index.md` to browse the copy. Each page has a stable filename derived from its path. Links inside it point to the source site. `manifest.json` records the original paths, titles, hashes, exclusions, errors and unlisted internal links. Check `total = pages + skipped + errors`. Exit code 1 means the command failed, at least one page failed or nothing was converted. Treat interrupted builds as incomplete.
+Use uncompressed UTF-8 files up to 5 MB. The default limit is 500 unique pages. Add `--limit 2000` for a larger inventory, up to 10,000 pages and 50 sitemap files. The tool does not execute JavaScript. Use a public prerendered export for client-rendered content.
 
-## What to check
+## Read the results
 
-A complete inventory only covers the supplied source. Compare it with the public routes, locales and sitemap. JavaScript-only text, CSS visibility, images, interaction states and personalized pages require human review. For client-rendered sites use a public prerendered export. The tool cannot recreate application logic, forms, accounts or media in Markdown.
+| File or field | What to do with it |
+| --- | --- |
+| `index.md` | Open the local Markdown file for a path or visit the original URL. |
+| `pages/*.md` | Search the converted text. Links inside a page point back to the source site. |
+| `manifest.json → pages` | Look up paths, titles, filenames and SHA-256 hashes of both representations. |
+| `skipped` | Check policy exclusions such as private routes, robots directives and other canonical URLs. |
+| `errors` | Resolve failed downloads, unsupported formats or empty bodies before relying on the output. |
+| `unlisted` | Classify linked paths absent from the input. Some may be assets, redirects or intentionally excluded pages. |
 
-The converter preserves headings, body text, lists, links, FAQ text and ordinary tables. It removes scripts, common hidden elements and form fields. It omits query-bearing link targets. Some complex tables retain HTML. Treat all input and output as untrusted. Review offline with remote assets and raw HTML disabled. Keep exports and manifests private.
+Verify `total = pages.length + skipped.length + errors.length`. Exit code 1 means a failed command, one or more page errors or no converted pages. An interrupted build can leave partial files. A successful run only covers the supplied inventory. Compare it with the site's public routes, locales and sitemap.
 
-## Search visibility
+Review prices, dates, units, conditions, negations, FAQ answers and links against what a visitor sees. CSS can hide text and JavaScript can add it. Scripts, common hidden elements and form fields are removed. Links with query strings lose their targets. Some tables retain HTML. Treat the output as untrusted data and keep it private. Disable raw HTML and remote asset loading in your viewer.
 
-Keep useful answers on the public HTML pages. A second version with extra claims can mislead readers and trigger [Google's cloaking policy](https://developers.google.com/search/docs/essentials/spam-policies#cloaking). Google describes [how its AI search features use ordinary web pages](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). OpenAI documents [search crawler access](https://developers.openai.com/api/docs/bots). Neither conversion nor crawler access guarantees a recommendation.
+## Offer Markdown on the same URL
 
-If you want to try HTTP negotiation, start with [one reviewed page in staging](ROUTING.md). Clients that never request Markdown keep getting HTML.
+This step is optional. Start the loopback demo with its fixture manifest.
+
+```sh
+npm run preview -- .mirror-demo/manifest.json
+```
+
+In another terminal, compare the two responses. Stop the server with Ctrl+C.
+
+```sh
+curl -i http://127.0.0.1:4173/fr/
+curl -i -H 'Accept: text/markdown' http://127.0.0.1:4173/fr/
+```
+
+The first request gets HTML. The second gets Markdown. The demo accepts the entire fixture manifest for convenience. In your own application use [explicit page approval and the staging checklist](ROUTING.md). An empty approval list leaves routing off. A changed HTML or Markdown hash restores HTML. A change in CSS alone requires a new visual check.
+
+## Does this improve search visibility?
+
+The copy helps your own tools read and check content. It does not automatically make another service discover it. A crawler that never explicitly prefers Markdown receives HTML. Keep useful answers on the public pages and give all clients the same choice of format. Publishing extra claims only for bots risks [cloaking](https://developers.google.com/search/docs/essentials/spam-policies#cloaking).
+
+Google explains [how AI search uses ordinary web pages](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). OpenAI documents [search crawler access](https://developers.openai.com/api/docs/bots). Neither access nor conversion guarantees citations, rankings or recommendations.
+
+## License
+
+The code and documentation use the [MIT license](LICENSE). Keep the copyright and permission notice with copies or substantial portions. The license does not give you rights to third-party website content.
