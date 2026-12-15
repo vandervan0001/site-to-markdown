@@ -10,9 +10,9 @@ La conversion ne demande ni modèle d’IA ni clé API. **Ton site reste inchang
 
 ## À copier dans ton IA
 
-Remplace l’adresse d’exemple par le sitemap d’un site que tu es autorisé à traiter. Utilise une IA de programmation qui dispose d’un terminal, de Git et de Node.js 22.19 ou supérieur. Une IA limitée à la conversation pourra te guider sans exécuter les commandes sur ta machine.
+Remplace `<URL_DE_TON_SITEMAP>` par l’URL HTTPS finale du sitemap d’un site que tu es autorisé à traiter. Pour tester l’outil sans ton site, utilise la démo hors ligne ci-dessous. Utilise une IA de programmation qui dispose d’un terminal, de Git et de Node.js 22.19 ou supérieur. Une IA limitée à la conversation pourra te guider sans exécuter les commandes sur ta machine.
 
-> Lis https://github.com/vandervan0001/site-to-markdown/blob/main/SKILL.md et suis ses instructions dans un dossier local séparé. Pars de https://example.org/sitemap.xml et crée une copie Markdown privée des pages publiques dans chaque langue. Donne-moi le nombre de pages converties, exclues et en erreur. Liste les liens internes absents de l’inventaire. Compare un échantillon de chaque type de page au site affiché. Indique où trouver les fichiers. Ne publie rien et ne modifie pas mon site.
+> Lis https://github.com/vandervan0001/site-to-markdown/blob/main/SKILL.md et suis ses instructions dans un dossier local séparé. Pars de `<URL_DE_TON_SITEMAP>` et crée une copie Markdown privée des pages publiques dans chaque langue. Donne-moi le nombre de pages converties, exclues et en erreur. Liste les liens internes absents de l’inventaire. Compare un échantillon de chaque type de page au site affiché. Indique où trouver les fichiers. Ne publie rien et ne modifie pas mon site.
 
 Si tu as déjà un export HTML public, donne à l’IA son dossier et l’adresse du site à la place du sitemap. Garde les identifiants, les sessions privées et le code de ton application hors de l’export. Le convertisseur fonctionne localement. Ton assistant peut toutefois transmettre les textes qu’il lit à son fournisseur.
 
@@ -55,7 +55,7 @@ Seuls les fichiers HTML publics doivent figurer dans l’export. Place le fichie
 **Avec un sitemap en ligne**
 
 ```sh
-node src/cli.js --sitemap https://example.org/sitemap.xml --out .mirror-web
+node src/cli.js --sitemap "<URL_DE_TON_SITEMAP>" --out .mirror-web
 ```
 
 L’outil lit d’abord robots.txt. Une réponse 404 indique qu’il est absent. Les sitemaps XML et les pages doivent utiliser la même origine HTTPS, sans identifiants, paramètres ni fragments. Les requêtes se suivent avec une pause de 300 ms et un délai maximal de 15 secondes par requête. Le convertisseur ne suit aucune redirection et n’envoie aucun cookie. En cas de réponse 429 ou 503, il s’arrête. Respecte le délai indiqué par le serveur.
