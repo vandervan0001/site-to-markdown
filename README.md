@@ -10,9 +10,9 @@ The converter runs locally without a model or API key. By default it makes **no 
 
 ## Start with your AI assistant
 
-Use a coding agent with a terminal, Git and Node.js 22.19 or newer. Replace the sample sitemap with one you own or have permission to process. A chat assistant without terminal access can explain the steps but cannot run the build on your machine.
+Use a coding agent with a terminal, Git and Node.js 22.19 or newer. Replace `<YOUR_SITEMAP_URL>` with the final HTTPS URL of a sitemap you own or have permission to process. If you only want to test the tool, use the offline demo below. A chat assistant without terminal access can explain the steps but cannot run the build on your machine.
 
-> Read https://github.com/vandervan0001/site-to-markdown/blob/main/SKILL.md and follow it in a separate local checkout. Use https://example.org/sitemap.xml as the public inventory. Build a private Markdown copy in every available language. Report how many pages were converted, skipped or failed, and list internal links missing from the inventory. Compare representative pages with the rendered site. Show me where to find the files. Do not publish anything or change my site.
+> Read https://github.com/vandervan0001/site-to-markdown/blob/main/SKILL.md and follow it in a separate local checkout. Use `<YOUR_SITEMAP_URL>` as the public inventory. Build a private Markdown copy in every available language. Report how many pages were converted, skipped or failed, and list internal links missing from the inventory. Compare representative pages with the rendered site. Show me where to find the files. Do not publish anything or change my site.
 
 Already have a public HTML export? Give your agent its directory and the website origin instead of a sitemap. Never share a repository root, private session or credentials. The converter does not call an AI service. Your assistant may transmit text to its own provider, so choose the files it can read.
 
@@ -53,7 +53,7 @@ node src/cli.js --dir ./public-export --origin https://example.org --out .mirror
 Local mode reads UTF-8 HTML files recursively and skips dotfiles and symlinks. Supply only the dedicated public export. Include the site's robots.txt at its root. HTTP headers are unavailable here. Check actual URL conventions, since `/fr/index.html` maps to `/fr/` and `/about.html` to `/about.html`.
 
 ```sh
-node src/cli.js --sitemap https://example.org/sitemap.xml --out .mirror-web
+node src/cli.js --sitemap "<YOUR_SITEMAP_URL>" --out .mirror-web
 ```
 
 Sitemap mode fetches robots.txt first. A 404 counts as missing. XML indexes and pages must stay on one HTTPS origin with no explicit nonstandard port. Use final URLs without credentials, queries or fragments. Requests are sequential with a 300 ms pause, a 15 s timeout and no cookies or redirects. A 429 or 503 stops the build. Respect the server's retry guidance.
