@@ -40,10 +40,10 @@ Choose **one** command, replacing the example values. Prefer an export when a si
 node src/cli.js --dir ./public-export --origin https://example.org
 ```
 
-For a public XML sitemap or sitemap index, use its exact final URL.
+For a public XML sitemap or sitemap index, replace the placeholder with its exact final HTTPS URL. Use the local demo if there is no authorized sitemap.
 
 ```sh
-node src/cli.js --sitemap https://example.org/sitemap.xml
+node src/cli.js --sitemap "<YOUR_SITEMAP_URL>"
 ```
 
 Use `--out` only with a fresh private directory. The CLI prints a JSON summary with the output path in `out`. Keep stderr and check the exit code. If the command fails, report the cause and partial coverage. Do not overwrite earlier runs. A limit of 500 pages applies by default. If scope and server capacity permit, use `--limit` up to 10000. Never split an inventory to circumvent a refusal.
